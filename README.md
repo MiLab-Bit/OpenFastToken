@@ -1,8 +1,22 @@
 # OpenFastToken
 
-> Unified AI Gateway with **dual-wallet billing** (personal + enterprise), built on the [new-api](https://github.com/QuantumNous/new-api) codebase.
+OpenFastToken 是在 [New API](https://github.com/QuantumNous/new-api) 上扩展的模型服务网关。模型接入、调用计费和企业额度管理共用一笔请求记录。
 
-OpenFastToken aggregates multiple model providers behind OpenAI / Claude / Gemini compatible interfaces, and adds production-grade billing features on top of New API — most notably a **dual-wallet system** for enterprise accounts, plus check-in, redemption codes, online top-ups, deployments, prefill groups, group ratios and performance/rankings dashboards.
+### 模型与渠道
+
+模型服务来自不同供应商。网关将这些渠道组织在一起，对外提供兼容 OpenAI、Claude 和 Gemini 的接口。
+
+### 个人与企业钱包
+
+企业从主钱包向成员分配额度。成员发起调用时优先使用企业额度，余额不足时整笔转由个人钱包支付。一次调用只从一个钱包扣款，退款也回到原钱包。
+
+### 账户运营
+
+充值订单、兑换码和签到分别记录额度来源。企业管理员管理成员额度的发放和回收，统计页面汇总使用情况。
+
+## English
+
+OpenFastToken extends New API with model routing, account funding and enterprise billing. Each request is charged to one wallet. Enterprise credit takes priority when it covers the full request, and refunds return to the original wallet.
 
 ## ✨ Highlights
 
