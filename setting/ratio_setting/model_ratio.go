@@ -24,7 +24,9 @@ var defaultModelRatio = map[string]float64{
 	// ======== 自有模型定价（按 Excel 资费标准，单位：元/MTokens）========
 	"deepseek-v3":                 2.0,
 	"deepseek-v3-0324":            2.0,
-	"deepseek-v4-pro":             12.0,
+	"deepseek-v4-pro":             6.0,
+	"deepseek-v4-pro-none":        6.0,
+	"deepseek-v4-pro-max":         6.0,
 	"qwen3.5-397b-a17b":           1.2,
 	"qwen3-max":                   2.5,
 	"qwen3-vl-235b-a22b-instruct": 2.0,
@@ -328,7 +330,9 @@ var defaultModelPrice = map[string]float64{
 var defaultCompletionRatio = map[string]float64{
 	"deepseek-v3":                 4.0,
 	"deepseek-v3-0324":            4.0,
-	"deepseek-v4-pro":             2.0,
+	"deepseek-v4-pro":             3.0,
+	"deepseek-v4-pro-none":        3.0,
+	"deepseek-v4-pro-max":         3.0,
 	"qwen3.5-397b-a17b":           6.0,
 	"qwen3-max":                   4.0,
 	"qwen3-vl-235b-a22b-instruct": 4.0,

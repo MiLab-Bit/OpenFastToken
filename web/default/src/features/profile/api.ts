@@ -50,6 +50,28 @@ export async function updateUserProfile(
 }
 
 /**
+ * Upload current user's avatar
+ */
+export async function uploadAvatar(
+  file: File
+): Promise<ApiResponse<{ url: string }>> {
+  const formData = new FormData()
+  formData.append('file', file)
+  const res = await api.post('/api/user/self/avatar', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  })
+  return res.data
+}
+
+/**
+ * Remove current user's avatar
+ */
+export async function deleteAvatar(): Promise<ApiResponse> {
+  const res = await api.delete('/api/user/self/avatar')
+  return res.data
+}
+
+/**
  * Update user settings
  */
 export async function updateUserSettings(

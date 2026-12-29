@@ -57,6 +57,7 @@ type User struct {
 	UID              string `json:"uid" gorm:"type:varchar(32);uniqueIndex;default:''"` // public unique identifier
 	CreatedAt        int64  `json:"created_at" gorm:"autoCreateTime;column:created_at"`
 	LastLoginAt      int64  `json:"last_login_at" gorm:"default:0;column:last_login_at"`
+	Avatar           string `json:"avatar" gorm:"type:varchar(512);default:''"` // 用户头像 URL
 }
 
 // BeforeCreate GORM hook: automatically generate unique aff_code and hash password before creating user
@@ -140,7 +141,7 @@ func GetUserById(id int, selectAll bool) (*User, error) {
 	if selectAll {
 		err = DB.First(&user, id).Error
 	} else {
-		err = DB.Select("id, username, display_name, role, status, email, wechat_id, quota, used_quota, request_count, "+commonGroupCol+", aff_code, aff_count, aff_quota, aff_history, aff_recharge_total, inviter_id, created_at, last_login_at").First(&user, id).Error
+		err = DB.Select("id, username, display_name, role, status, email, wechat_id, quota, used_quota, request_count, "+commonGroupCol+", aff_code, aff_count, aff_quota, aff_history, aff_recharge_total, inviter_id, created_at, last_login_at, avatar").First(&user, id).Error
 	}
 	return &user, err
 }
@@ -262,6 +263,16 @@ func (user *User) Update(updatePassword bool) error {
 
 func (user *User) Edit(updatePassword bool) error {
 	return user.Update(updatePassword)
+}
+
+// UpdateUserAvatar updates only the avatar column.
+func UpdateUserAvatar(id int, avatar string) error {
+	return DB.Model(&User{}).Where("id = ?", id).Update("avatar", avatar).Error
+}
+
+// UpdateUserAccessToken updates only the access_token column.
+func UpdateUserAccessToken(id int, token string) error {
+	return DB.Model(&User{}).Where("id = ?", id).Update("access_token", token).Error
 }
 
 func DeleteUserById(id int) error {

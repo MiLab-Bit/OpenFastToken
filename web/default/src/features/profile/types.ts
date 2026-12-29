@@ -77,6 +77,8 @@ export interface UserProfile {
   linux_do_id?: string
   /** Phone number (masked: 138****1234) */
   phone?: string
+  /** Avatar image URL */
+  avatar?: string
 }
 
 /**

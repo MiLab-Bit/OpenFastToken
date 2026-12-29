@@ -1,5 +1,15 @@
 {
   "translation": {
+    "Avatar": "Avatar",
+    "Upload Avatar": "Upload Avatar",
+    "Remove Avatar": "Remove Avatar",
+    "Avatar uploaded successfully": "Avatar uploaded successfully",
+    "Avatar removed": "Avatar removed",
+    "Avatar file too large (max 2MB)": "Avatar file too large (max 2MB)",
+    "Unsupported image format": "Unsupported image format (JPG/PNG/WebP only)",
+    "Failed to upload avatar": "Failed to upload avatar",
+    "Failed to remove avatar": "Failed to remove avatar",
+    "JPG/PNG/WebP, max 2MB": "JPG/PNG/WebP, max 2MB",
     "360": "360",
     "1000": "1000",
     "10000": "10000",

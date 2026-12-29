@@ -50,7 +50,7 @@ export function Home() {
               title={t('Custom Home Page')}
             />
           ) : (
-            <div className='container mx-auto py-8'>
+            <div className='mx-auto max-w-7xl px-4 py-8 sm:px-6'>
               <Markdown className='custom-home-content'>{content}</Markdown>
             </div>
           )}

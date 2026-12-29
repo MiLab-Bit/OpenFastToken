@@ -59,7 +59,7 @@ export function PublicLayout(props: PublicLayoutProps) {
       />
 
       {/* Content with consistent top padding to clear the fixed header */}
-      <main className='flex-1 pt-20'>{props.children}</main>
+      <main className='flex-1 pt-16'>{props.children}</main>
 
       <PublicFooter />
     </div>

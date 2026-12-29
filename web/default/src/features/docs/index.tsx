@@ -16,7 +16,7 @@ GNU Affero General Public License for more details.
 You should have received a copy of the GNU Affero General Public License
 along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-For commercial licensing, please contact abovetigers@qq.com
+For commercial licensing, please contact contact@example.com
 */
 import { useState, useEffect } from 'react'
 import {
@@ -73,7 +73,7 @@ interface PricingInfo {
   group?: string
 }
 
-const BASE_URL = 'https://www.abc-ai.cn'
+const BASE_URL = 'https://api.example.com'
 
 function buildDocSections(
   t: TFunction,
@@ -157,7 +157,7 @@ function buildDocSections(
 {`from openai import OpenAI
 
 client = OpenAI(
-    base_url="https://www.abc-ai.cn/v1",
+    base_url="https://api.example.com/v1",
     api_key="YOUR_API_KEY"
 )
 
@@ -169,7 +169,7 @@ print(response.choices[0].message.content)`}
       </pre>
       <div className="absolute top-2 right-2">
         <CopyButton
-          value={`from openai import OpenAI\n\nclient = OpenAI(\n    base_url="https://www.abc-ai.cn/v1",\n    api_key="YOUR_API_KEY"\n)\n\nresponse = client.chat.completions.create(\n    model="deepseek-v4-pro",\n    messages=[{"role": "user", "content": "你好，请介绍一下自己"}]\n)\nprint(response.choices[0].message.content)`}
+          value={`from openai import OpenAI\n\nclient = OpenAI(\n    base_url="https://api.example.com/v1",\n    api_key="YOUR_API_KEY"\n)\n\nresponse = client.chat.completions.create(\n    model="deepseek-v4-pro",\n    messages=[{"role": "user", "content": "你好，请介绍一下自己"}]\n)\nprint(response.choices[0].message.content)`}
           variant="outline"
           className="border-stone-card bg-card size-7"
           iconClassName="size-3"
@@ -226,7 +226,7 @@ print(response.choices[0].message.content)`}
 {`from openai import OpenAI
 
 client = OpenAI(
-    base_url="https://www.abc-ai.cn/v1",
+    base_url="https://api.example.com/v1",
     api_key="YOUR_API_KEY"
 )
 
@@ -253,7 +253,7 @@ for chunk in stream:
         </pre>
         <div className="absolute top-2 right-2">
           <CopyButton
-            value={`from openai import OpenAI\n\nclient = OpenAI(\n    base_url="https://www.abc-ai.cn/v1",\n    api_key="YOUR_API_KEY"\n)\n\nresponse = client.chat.completions.create(\n    model="deepseek-v4-pro",\n    messages=[\n        {"role": "system", "content": "你是一个数学老师"},\n        {"role": "user", "content": "什么是傅里叶变换？"}\n    ],\n    temperature=0.7,\n    max_tokens=1000\n)`}
+            value={`from openai import OpenAI\n\nclient = OpenAI(\n    base_url="https://api.example.com/v1",\n    api_key="YOUR_API_KEY"\n)\n\nresponse = client.chat.completions.create(\n    model="deepseek-v4-pro",\n    messages=[\n        {"role": "system", "content": "你是一个数学老师"},\n        {"role": "user", "content": "什么是傅里叶变换？"}\n    ],\n    temperature=0.7,\n    max_tokens=1000\n)`}
             variant="outline"
             className="border-stone-card bg-card size-7"
             iconClassName="size-3"
@@ -268,7 +268,7 @@ for chunk in stream:
         <Terminal className="w-5 h-5 text-accent-brand" />{t('cURL 示例')}</h4>
       <div className="relative">
         <pre className="bg-stone-bg rounded-lg p-4 text-xs font-mono text-stone-text overflow-x-auto leading-relaxed">
-{`curl https://www.abc-ai.cn/v1/chat/completions \\
+{`curl https://api.example.com/v1/chat/completions \\
   -H "Content-Type: application/json" \\
   -H "Authorization: Bearer YOUR_API_KEY" \\
   -d '{
@@ -278,7 +278,7 @@ for chunk in stream:
         </pre>
         <div className="absolute top-2 right-2">
           <CopyButton
-            value={`curl https://www.abc-ai.cn/v1/chat/completions \\\n  -H "Content-Type: application/json" \\\n  -H "Authorization: Bearer YOUR_API_KEY" \\\n  -d '{\\n    "model": "deepseek-v4-pro",\\n    "messages": [{"role": "user", "content": "你好！"}]\\n  }'`}
+            value={`curl https://api.example.com/v1/chat/completions \\\n  -H "Content-Type: application/json" \\\n  -H "Authorization: Bearer YOUR_API_KEY" \\\n  -d '{\\n    "model": "deepseek-v4-pro",\\n    "messages": [{"role": "user", "content": "你好！"}]\\n  }'`}
             variant="outline"
             className="border-stone-card bg-card size-7"
             iconClassName="size-3"
@@ -297,6 +297,8 @@ for chunk in stream:
           { name: 'Embeddings', path: '/v1/embeddings', desc: '文本向量嵌入' },
           { name: 'Images', path: '/v1/images/generations', desc: '图片生成' },
           { name: 'Audio', path: '/v1/audio/*', desc: '语音转文字 / 文字转语音' },
+          { name: 'Video Generations', path: '/v1/video/generations', desc: '视频生成（文生视频 / 图生视频 / 视频重绘 / 视频编辑）' },
+          { name: 'Video Task', path: '/v1/video/generations/:task_id', desc: '查询视频任务状态与结果' },
         ].map((ep, idx) => (
           <div key={idx} className="flex items-center justify-between py-1">
             <div className="flex items-center gap-2">
@@ -410,6 +412,146 @@ for chunk in stream:
     </div>
   </div>
 ),
+},
+
+// ===== 4.5 视频生成（快乐小马 happyhorse） =====
+{
+  id: 'video-generation',
+  icon: Zap,
+  title: '视频生成',
+  content: (
+    <div className="space-y-6">
+      <p className="text-stone-muted leading-relaxed">
+        {t('FastToken 视频生成基于')}<strong>{t('中国电信天翼云"快乐小马"')}</strong>
+        {t('模型（happyhorse-1.0），支持文生视频、图生视频、视频重绘与视频编辑四种模式。视频任务为')}<strong>{t('异步处理')}</strong>
+        {t('：提交后返回 task_id，轮询任务状态直至完成，再获取视频下载地址。')}
+      </p>
+
+      <div className="bg-card rounded-xl p-6 shadow-sm border border-stone-card">
+        <h4 className="text-lg font-serif font-bold text-stone-text mb-3">{t('模型清单与计费')}</h4>
+        <div className="space-y-2 text-sm">
+          {[
+            { name: 'happyhorse-1.0-t2v', desc: '文生视频（Text-to-Video）', price: '720P: 0.99 元/秒 · 1080P: 1.8 元/秒' },
+            { name: 'happyhorse-1.0-i2v', desc: '图生视频（Image-to-Video）', price: '720P: 0.99 元/秒 · 1080P: 1.8 元/秒' },
+            { name: 'happyhorse-1.0-r2v', desc: '视频重绘（Reference-to-Video）', price: '720P: 0.99 元/秒 · 1080P: 1.8 元/秒' },
+            { name: 'happyhorse-1.0-video-edit', desc: '视频编辑（Video Editing）', price: '按生成时长分段计费' },
+          ].map((m, idx) => (
+            <div key={idx} className="flex flex-col sm:flex-row sm:items-center justify-between py-2 border-b border-stone-card last:border-b-0 gap-1">
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-accent-brand flex-shrink-0" />
+                <code className="font-mono text-stone-text font-medium">{m.name}</code>
+                <span className="text-stone-muted">— {m.desc}</span>
+              </div>
+              <span className="text-xs text-accent-brand font-medium sm:text-right">{m.price}</span>
+            </div>
+          ))}
+        </div>
+        <div className="mt-3 flex items-start gap-2 text-xs text-stone-muted bg-stone-bg rounded-lg p-3">
+          <Info className="w-4 h-4 flex-shrink-0 mt-0.5" />
+          <span>
+            {t('视频模型')}<strong>{t('按生成时长（秒）计费')}</strong>，{t('与 token 用量无关。费用在任务完成时按实际生成时长扣除。示例：720P 3 秒视频 = 0.99 × 3 = ')}<strong>¥2.97</strong>{t('。')}
+          </span>
+        </div>
+      </div>
+
+      <div className="bg-card rounded-xl p-6 shadow-sm border border-stone-card">
+        <h4 className="text-lg font-serif font-bold text-stone-text mb-2 flex items-center gap-2">
+          <span className="bg-accent-brand text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold">1</span>
+          {t('提交视频生成任务')}
+        </h4>
+        <code className="text-xs bg-stone-bg px-2 py-0.5 rounded font-mono text-stone-muted block mb-3">POST /v1/video/generations</code>
+        <div className="text-sm text-stone-muted mb-2">{t('请求体参数：')}</div>
+        <div className="space-y-1.5 text-sm mb-4">
+          {[
+            { k: 'model', v: '必填，模型 ID（如 happyhorse-1.0-t2v）' },
+            { k: 'prompt', v: '必填，文本提示词' },
+            { k: 'image', v: '图生视频必填，参考图片 URL 或 base64' },
+            { k: 'video_url', v: '视频重绘/编辑必填，原始视频 URL' },
+            { k: 'resolution', v: '可选，分辨率（720p / 1080p），默认 720p' },
+            { k: 'duration', v: '可选，时长（秒），默认按模型最小值' },
+          ].map((row, idx) => (
+            <div key={idx} className="flex flex-col sm:flex-row gap-1 sm:gap-3">
+              <code className="bg-stone-bg px-1.5 py-0.5 rounded text-xs font-mono w-32 flex-shrink-0">{row.k}</code>
+              <span className="text-stone-muted">{row.v}</span>
+            </div>
+          ))}
+        </div>
+        <div className="bg-stone-bg rounded-lg p-3 mb-2 relative">
+          <CopyButton
+            value={'curl https://api.example.com/v1/video/generations \\\n  -H "Content-Type: application/json" \\\n  -H "Authorization: Bearer YOUR_API_KEY" \\\n  -d \'{\\\n    "model": "happyhorse-1.0-t2v",\\\n    "prompt": "一只柴犬在海边奔跑",\\\n    "resolution": "720p",\\\n    "duration": 3\\\n  }\''}
+            variant="outline"
+            className="border-stone-card bg-card size-7 absolute top-2 right-2"
+            iconClassName="size-3"
+          />
+          <pre className="text-xs font-mono text-stone-muted overflow-x-auto pr-10">{'curl https://api.example.com/v1/video/generations \\\n  -H "Content-Type: application/json" \\\n  -H "Authorization: Bearer YOUR_API_KEY" \\\n  -d \'{\\\n    "model": "happyhorse-1.0-t2v",\\\n    "prompt": "一只柴犬在海边奔跑",\\\n    "resolution": "720p",\\\n    "duration": 3\\\n  }\''}</pre>
+        </div>
+        <div className="text-xs text-stone-muted mt-2">
+          <strong>{t('返回示例')}：</strong>
+          <code className="block bg-stone-bg rounded p-2 mt-1 font-mono">{'{ "id": "task_abc123", "status": "pending", "model": "happyhorse-1.0-t2v" }'}</code>
+        </div>
+      </div>
+
+      <div className="bg-card rounded-xl p-6 shadow-sm border border-stone-card">
+        <h4 className="text-lg font-serif font-bold text-stone-text mb-2 flex items-center gap-2">
+          <span className="bg-accent-brand text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold">2</span>
+          {t('查询任务状态')}
+        </h4>
+        <code className="text-xs bg-stone-bg px-2 py-0.5 rounded font-mono text-stone-muted block mb-3">GET /v1/video/generations/:task_id</code>
+        <p className="text-sm text-stone-muted mb-3">{t('任务为异步处理，建议每 5-10 秒轮询一次。任务状态：')}</p>
+        <div className="space-y-1.5 text-sm mb-4">
+          {[
+            { s: 'pending', d: '排队中' },
+            { s: 'processing', d: '生成中（通常 30-120 秒）' },
+            { s: 'succeeded', d: '已完成，可获取视频' },
+            { s: 'failed', d: '生成失败（不计费）' },
+          ].map((st, idx) => (
+            <div key={idx} className="flex items-center gap-3">
+              <code className="bg-stone-bg px-1.5 py-0.5 rounded text-xs font-mono w-24 flex-shrink-0">{st.s}</code>
+              <span className="text-stone-muted">{st.d}</span>
+            </div>
+          ))}
+        </div>
+        <div className="text-xs text-stone-muted">
+          <strong>{t('完成时返回示例')}：</strong>
+          <code className="block bg-stone-bg rounded p-2 mt-1 font-mono">{'{ "id": "task_abc123", "status": "succeeded", "video_url": "https://...", "duration": 3, "resolution": "720p" }'}</code>
+        </div>
+      </div>
+
+      <div className="bg-card rounded-xl p-6 shadow-sm border border-stone-card">
+        <h4 className="text-lg font-serif font-bold text-stone-text mb-3 flex items-center gap-2">
+          <Terminal className="w-5 h-5" />
+          {t('Python 完整示例（提交 + 轮询 + 下载）')}
+        </h4>
+        <div className="bg-stone-bg rounded-lg p-3">
+          <pre className="text-xs font-mono text-stone-muted overflow-x-auto">{'import time, requests\n\nBASE = "https://api.example.com/v1"\nAPI_KEY = "YOUR_API_KEY"\nheaders = {"Authorization": f"Bearer {API_KEY}"}\n\n# 1. 提交任务\nresp = requests.post(f"{BASE}/video/generations",\n    headers=headers,\n    json={"model": "happyhorse-1.0-t2v",\n          "prompt": "一只柴犬在海边奔跑",\n          "resolution": "720p", "duration": 3})\ntask_id = resp.json()["id"]\n\n# 2. 轮询状态\nwhile True:\n    r = requests.get(f"{BASE}/video/generations/{task_id}", headers=headers).json()\n    if r["status"] in ("succeeded", "failed"):\n        break\n    time.sleep(8)\n\n# 3. 下载视频\nif r["status"] == "succeeded":\n    video = requests.get(r["video_url"]).content\n    open("output.mp4", "wb").write(video)\n    print(f"已保存 output.mp4 ({r[\'duration\']}秒, {r[\'resolution\']})")'}</pre>
+        </div>
+      </div>
+
+      <div className="bg-card rounded-xl p-6 shadow-sm border border-stone-card">
+        <h4 className="text-lg font-serif font-bold text-stone-text mb-3 flex items-center gap-2">
+          <HelpCircle className="w-5 h-5" />
+          {t('常见问题')}
+        </h4>
+        <div className="space-y-3 text-sm">
+          {[
+            { q: '生成一个视频大概多少钱？', a: '取决于时长和分辨率。720P = 0.99 元/秒，1080P = 1.8 元/秒。例如 3 秒 720P 视频 = 0.99 × 3 = ¥2.97。' },
+            { q: '生成需要多久？', a: '通常 30-120 秒，与时长和分辨率正相关。任务期间建议每 5-10 秒轮询一次状态。' },
+            { q: '生成失败会扣费吗？', a: '不会。只有 status=succeeded 时才按实际生成时长计费，失败任务不收费。' },
+            { q: '支持哪些输入？', a: 't2v 纯文本；i2v 图片+文本；r2v 视频+文本重绘；video-edit 视频编辑。' },
+            { q: '分辨率和时长有什么限制？', a: '默认 720p；1080p 需在 resolution 字段指定。时长按模型最小值起，具体上限以模型为准。' },
+          ].map((item, idx) => (
+            <div key={idx} className="border-b border-stone-card last:border-b-0 pb-3 last:pb-0">
+              <div className="font-medium text-stone-text mb-1 flex items-start gap-2">
+                <HelpCircle className="w-4 h-4 text-accent-brand flex-shrink-0 mt-0.5" />
+                {item.q}
+              </div>
+              <div className="text-stone-muted pl-6">{item.a}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  ),
 },
 
 // ===== 5. 功能指南 =====
@@ -528,7 +670,7 @@ for chunk in stream:
         },
         {
           q: '如何联系技术支持？',
-          a: '通过控制台提交工单，或发送邮件至 abovetigers@qq.com。工作日 9:00-18:00 提供技术支持。',
+          a: '通过控制台提交工单，或发送邮件至 contact@example.com。工作日 9:00-18:00 提供技术支持。',
         },
       ] as QAItem[]).map((qa, idx) => (
         <div key={idx} className="bg-card rounded-xl p-6 shadow-sm border border-stone-card
@@ -577,16 +719,16 @@ for chunk in stream:
           <div className="relative">
             <pre className="bg-stone-bg rounded-lg p-4 text-xs font-mono text-stone-text overflow-x-auto leading-relaxed">
 {`# macOS / Linux
-curl -fsSL https://www.abc-ai.cn/skills/install-fasttoken-skills.py -o install.py
+curl -fsSL https://api.example.com/skills/install-fasttoken-skills.py -o install.py
 python3 install.py
 
 # Windows (PowerShell)
-Invoke-WebRequest https://www.abc-ai.cn/skills/install-fasttoken-skills.py -OutFile install.py
+Invoke-WebRequest https://api.example.com/skills/install-fasttoken-skills.py -OutFile install.py
 python install.py`}
             </pre>
             <div className="absolute top-2 right-2">
               <CopyButton
-                value={`curl -fsSL https://www.abc-ai.cn/skills/install-fasttoken-skills.py -o install.py\npython3 install.py`}
+                value={`curl -fsSL https://api.example.com/skills/install-fasttoken-skills.py -o install.py\npython3 install.py`}
                 variant="outline"
                 className="border-stone-card bg-card size-7"
                 iconClassName="size-3"

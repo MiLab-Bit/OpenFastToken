@@ -263,13 +263,16 @@ export function usePricingColumns(
           usdExchangeRate,
           membershipDiscountRate
         )
+        const isVideoTiered = isVideoTieredModel(model)
 
         return (
           <div className='min-w-[100px]'>
             <span className='font-mono text-sm tabular-nums'>{price}</span>
-            <div className='text-muted-foreground/50 text-[10px]'>
-              / {t('request')}
-            </div>
+            {!isVideoTiered && (
+              <div className='text-muted-foreground/50 text-[10px]'>
+                / {t('request')}
+              </div>
+            )}
           </div>
         )
       },

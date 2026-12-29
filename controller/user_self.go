@@ -28,30 +28,31 @@ func GetSelf(c *gin.Context) {
 	userSetting := user.GetSetting()
 
 	responseData := map[string]interface{}{
-		"id":                user.Id,
-		"username":          user.Username,
-		"display_name":      user.DisplayName,
-		"role":              user.Role,
-		"status":            user.Status,
-		"email":             user.Email,
-		"wechat_id":         user.WeChatId,
-		"uid":              user.UID,
-		"phone":            user.Phone,
-		"group":             user.Group,
-		"quota":             user.Quota,
-		"used_quota":        user.UsedQuota,
-		"request_count":     user.RequestCount,
-		"aff_code":          user.AffCode,
-		"aff_count":         user.AffCount,
-		"aff_quota":         user.AffQuota,
-		"aff_history_quota": user.AffHistoryQuota,
-		"inviter_id":        user.InviterId,
-	"aff_recharge_total":  user.AffRechargeTotal,
-		"setting":           user.Setting,
-		"sidebar_modules":   userSetting.SidebarModules,
-		"permissions":       permissions,
+		"id":                 user.Id,
+		"username":           user.Username,
+		"display_name":       user.DisplayName,
+		"role":               user.Role,
+		"status":             user.Status,
+		"email":              user.Email,
+		"wechat_id":          user.WeChatId,
+		"uid":                user.UID,
+		"phone":              user.Phone,
+		"group":              user.Group,
+		"quota":              user.Quota,
+		"used_quota":         user.UsedQuota,
+		"request_count":      user.RequestCount,
+		"aff_code":           user.AffCode,
+		"aff_count":          user.AffCount,
+		"aff_quota":          user.AffQuota,
+		"aff_history_quota":  user.AffHistoryQuota,
+		"inviter_id":         user.InviterId,
+		"aff_recharge_total": user.AffRechargeTotal,
+		"setting":            user.Setting,
+		"sidebar_modules":    userSetting.SidebarModules,
+		"permissions":        permissions,
 		// Phase 1 多租户：暴露所属企业 ID，供前端判断是否展示租户控制台入口（0 表示个人用户）
 		"enterprise_id": user.EnterpriseId,
+		"avatar":        user.Avatar,
 	}
 
 	c.JSON(http.StatusOK, gin.H{
@@ -167,13 +168,22 @@ func GetUserModels(c *gin.Context) {
 func UpdateUser(c *gin.Context) {
 	var updatedUser model.User
 	err := json.NewDecoder(c.Request.Body).Decode(&updatedUser)
-	if err != nil || updatedUser.Id == 0 {
+	if err != nil {
+		common.ApiErrorI18n(c, i18n.MsgInvalidParams)
+		return
+	}
+	currentUserId := c.GetInt("id")
+	if updatedUser.Id == 0 {
+		// Self-service profile updates (PUT /api/user/self) do not send an id.
+		updatedUser.Id = currentUserId
+	}
+	if updatedUser.Id == 0 {
 		common.ApiErrorI18n(c, i18n.MsgInvalidParams)
 		return
 	}
 	shouldUpdatePassword := updatedUser.Password != ""
 	if updatedUser.Password == "" {
-		updatedUser.Password = "-" // validation bypass
+		updatedUser.Password = "--------" // validation bypass (min=8; cleared before persistence when not updating password)
 	}
 	if err := common.Validate.Struct(&updatedUser); err != nil {
 		common.ApiErrorI18n(c, i18n.MsgUserInputInvalid, map[string]any{"Error": err.Error()})
@@ -185,13 +195,16 @@ func UpdateUser(c *gin.Context) {
 		return
 	}
 	myRole := c.GetInt("role")
-	if !canManageTargetRole(myRole, originUser.Role) {
-		common.ApiErrorI18n(c, i18n.MsgUserNoPermissionHigherLevel)
-		return
-	}
-	if !canManageTargetRole(myRole, updatedUser.Role) {
-		common.ApiErrorI18n(c, i18n.MsgUserCannotCreateHigherLevel)
-		return
+	// Self updates only touch non-privileged columns in User.Update, so allow them directly.
+	if updatedUser.Id != currentUserId {
+		if !canManageTargetRole(myRole, originUser.Role) {
+			common.ApiErrorI18n(c, i18n.MsgUserNoPermissionHigherLevel)
+			return
+		}
+		if !canManageTargetRole(myRole, updatedUser.Role) {
+			common.ApiErrorI18n(c, i18n.MsgUserCannotCreateHigherLevel)
+			return
+		}
 	}
 	if !shouldUpdatePassword {
 		updatedUser.Password = ""
@@ -278,7 +291,7 @@ func UpdateSelf(c *gin.Context) {
 
 	shouldUpdatePassword := user.Password != ""
 	if user.Password == "" {
-		user.Password = "-" // validation bypass
+		user.Password = "--------" // validation bypass (min=8; cleared before persistence when not updating password)
 	}
 	if err := common.Validate.Struct(&user); err != nil {
 		common.ApiErrorI18n(c, i18n.MsgInvalidInput)

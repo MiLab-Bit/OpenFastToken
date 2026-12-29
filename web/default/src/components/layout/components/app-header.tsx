@@ -88,6 +88,7 @@ export function AppHeader({
         showLanguageSwitcher={true}
         showNotifications={showNotifications}
         showAuthButtons={showProfileDropdown}
+        disableScrollCompact
       />
     </>
   )

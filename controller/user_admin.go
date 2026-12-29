@@ -110,7 +110,7 @@ func GenerateAccessToken(c *gin.Context) {
 		return
 	}
 
-	if err := userRepo().Update(user, false); err != nil {
+	if err := model.UpdateUserAccessToken(id, key); err != nil {
 		common.ApiError(c, err)
 		return
 	}

@@ -44,6 +44,7 @@ export function AuthenticatedLayout(props: AuthenticatedLayoutProps) {
             <SidebarInset
               className={cn(
                 '@container/content',
+                'bg-stone-bg',
                 'h-[calc(100svh-4rem)]',
                 'min-h-0 overflow-hidden',
                 'peer-data-[variant=inset]:h-[calc(100svh-4rem-(var(--spacing)*4))]'

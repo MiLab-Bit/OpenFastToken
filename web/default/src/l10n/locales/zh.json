@@ -1,5 +1,15 @@
 {
   "translation": {
+    "Avatar": "头像",
+    "Upload Avatar": "上传头像",
+    "Remove Avatar": "移除头像",
+    "Avatar uploaded successfully": "头像上传成功",
+    "Avatar removed": "头像已移除",
+    "Avatar file too large (max 2MB)": "头像文件不能超过 2MB",
+    "Unsupported image format": "仅支持 JPG/PNG/WebP 格式的图片",
+    "Failed to upload avatar": "头像上传失败",
+    "Failed to remove avatar": "移除头像失败",
+    "JPG/PNG/WebP, max 2MB": "支持 JPG/PNG/WebP，最大 2MB",
     "360": "360",
     "1000": "1000",
     "10000": "10000",

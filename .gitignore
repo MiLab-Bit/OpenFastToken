@@ -59,3 +59,8 @@ fasttoken.db
 .vscode/
 *.swp
 pprof/
+
+# ============ 运营数据与隐私（脱敏，绝不入库）============
+/backup/
+/docs/
+/uploads/

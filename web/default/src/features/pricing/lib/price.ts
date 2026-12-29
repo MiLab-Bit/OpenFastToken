@@ -194,6 +194,10 @@ export function formatFixedPrice(
 ): string {
   if (model.quota_type !== QUOTA_TYPE_VALUES.REQUEST) return '-'
 
+  if (isVideoTieredModel(model)) {
+    return formatVideoTieredPrice(model, showWithRecharge, priceRate, _usdExchangeRate, membershipDiscountRate)
+  }
+
   const ratio = (groupRatio || {})[group] || 1
   let price = (model.model_price || 0) * ratio
 
@@ -220,6 +224,10 @@ export function formatRequestPrice(
   membershipDiscountRate = 1
 ): string {
   if (model.quota_type !== QUOTA_TYPE_VALUES.REQUEST) return '-'
+
+  if (isVideoTieredModel(model)) {
+    return formatVideoTieredPrice(model, showWithRecharge, priceRate, _usdExchangeRate, membershipDiscountRate)
+  }
 
   const enableGroups = Array.isArray(model.enable_groups) ? model.enable_groups : []
   const groupRatio = model.group_ratio || {}

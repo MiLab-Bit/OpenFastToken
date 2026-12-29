@@ -73,6 +73,8 @@ func SetApiRouter(router *gin.Engine) {
 			tokenRoute.POST("/:id/key", controller.GetTokenKey)
 			tokenRoute.PUT("/", controller.UpdateToken)
 			tokenRoute.DELETE("/:id", controller.DeleteToken)
+			tokenRoute.POST("/batch", controller.DeleteTokenBatch)
+			tokenRoute.POST("/batch/keys", controller.GetTokenKeysBatch)
 		}
 
 		// Self routes (authenticated user) - basic routes only
@@ -94,6 +96,8 @@ func SetApiRouter(router *gin.Engine) {
 			userSelfRoute.GET("", controller.GetSelf)
 			userSelfRoute.PUT("", controller.UpdateUser)
 			userSelfRoute.DELETE("", controller.DeleteUser)
+			userSelfRoute.POST("/avatar", controller.UploadAvatar)
+			userSelfRoute.DELETE("/avatar", controller.DeleteAvatar)
 			userSelfRoute.GET("/2fa/status", controller.Get2FAStatus)
 			userSelfRoute.POST("/2fa/setup", controller.Post2FASetup)
 			userSelfRoute.POST("/2fa/enable", controller.Post2FAEnable)
@@ -145,6 +149,7 @@ func SetApiRouter(router *gin.Engine) {
 
 		// User membership route (must be before /user/:id to avoid route conflict)
 		apiRouter.GET("/user/membership", middleware.UserAuth(), controller.UserGetMembershipInfo)
+		apiRouter.GET("/user/token", middleware.UserAuth(), controller.GenerateAccessToken)
 
 		// User management routes (admin)
 		userAdminRoute := apiRouter.Group("/user")
@@ -169,6 +174,9 @@ func SetApiRouter(router *gin.Engine) {
 
 		// Usage statistics (self)
 		apiRouter.GET("/log/self/stat", middleware.UserAuth(), controller.GetLogsSelfStat)
+		// Balance query endpoint for API consumption tracking
+		apiRouter.GET("/balance", middleware.TokenOrUserAuth(), controller.GetBalance)
+		apiRouter.GET("/usage", middleware.TokenOrUserAuth(), controller.GetUsage)
 		apiRouter.GET("/log/self", middleware.UserAuth(), controller.GetUserLogs)
 
 		// Usage statistics (admin)
