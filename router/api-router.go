@@ -171,6 +171,8 @@ func SetApiRouter(router *gin.Engine) {
 			logRoute.GET("/search", controller.SearchUserLogs)
 			logRoute.GET("/:key", controller.GetLogByKey)
 		}
+		// 兼容不带尾斜杠的 /api/log（此前 301 跳到 /api/log/，前端多一跳）
+		apiRouter.GET("/log", middleware.UserAuth(), controller.GetAllLogs)
 
 		// Usage statistics (self)
 		apiRouter.GET("/log/self/stat", middleware.UserAuth(), controller.GetLogsSelfStat)
