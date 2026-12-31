@@ -76,7 +76,9 @@ func calculateAudioQuota(info QuotaInfo) int {
 	quota = quota.Add(inputAudioTokens.Mul(audioRatio))
 	quota = quota.Add(outputAudioTokens.Mul(audioRatio).Mul(audioCompletionRatio))
 
-	quota = quota.Mul(ratio)
+	// model_ratio 的语义是「元 / 1M tokens」，需换算成 quota
+	quotaPerUnitRate := decimal.NewFromFloat(common.QuotaPerUnit)
+	quota = quota.Mul(ratio).Mul(quotaPerUnitRate).Div(decimal.NewFromInt(1000000))
 
 	// If ratio is not zero and quota is less than or equal to zero, set quota to 1
 	if !ratio.IsZero() && quota.LessThanOrEqual(decimal.Zero) {

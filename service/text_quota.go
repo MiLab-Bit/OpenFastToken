@@ -276,7 +276,10 @@ func calculateTextQuotaSummary(ctx *gin.Context, relayInfo *relaycommon.RelayInf
 
 		promptQuota := baseTokens.Add(cachedTokensWithRatio).Add(imageTokensWithRatio).Add(cachedCreationTokensWithRatio)
 		completionQuota := dCompletionTokens.Mul(dCompletionRatio)
-		quotaCalculateDecimal := promptQuota.Add(completionQuota).Mul(ratio)
+		// model_ratio 的语义是「元 / 1M tokens」，需换算成 quota：
+		// quota = tokens × ratio × (QuotaPerUnit / 1,000,000)
+		quotaCalculateDecimal := promptQuota.Add(completionQuota).Mul(ratio).
+			Mul(dQuotaPerUnit).Div(decimal.NewFromInt(1000000))
 		quotaCalculateDecimal = quotaCalculateDecimal.Add(summary.ToolCallSurchargeQuota)
 		quotaCalculateDecimal = quotaCalculateDecimal.Add(audioInputQuota)
 
