@@ -4,9 +4,11 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"strings"
 	"time"
 
 	"www.abc-ai.cn/FastToken/common"
+	"github.com/gin-contrib/sessions"
 	"github.com/gin-gonic/gin"
 	"github.com/go-redis/redis/v8"
 )
@@ -97,11 +99,35 @@ func GlobalWebRateLimit() func(c *gin.Context) {
 	return defNext
 }
 
-func GlobalAPIRateLimit() func(c *gin.Context) {
-	if common.GlobalApiRateLimitEnable {
-		return rateLimitFactory(common.GlobalApiRateLimitNum, common.GlobalApiRateLimitDuration, "GA")
+// sessionHasUser 判断请求是否带着有效的登录会话（仅用于限流豁免判定，不做鉴权）。
+func sessionHasUser(c *gin.Context) bool {
+	defer func() { _ = recover() }()
+	s := sessions.Default(c)
+	if s == nil {
+		return false
 	}
-	return defNext
+	name, ok := s.Get("username").(string)
+	if !ok {
+		return false
+	}
+	return strings.TrimSpace(name) != ""
+}
+
+func GlobalAPIRateLimit() func(c *gin.Context) {
+	if !common.GlobalApiRateLimitEnable {
+		return defNext
+	}
+	limiter := rateLimitFactory(common.GlobalApiRateLimitNum, common.GlobalApiRateLimitDuration, "GA")
+	return func(c *gin.Context) {
+		// 已登录用户的只读 GET 不计入全局限流：
+		// 后台 SPA 每进一个页面会并发 10~15 个 /api GET，把正常使用者打到 429 后前端会直接弹回登录页。
+		// 未登录请求、写操作（POST/PUT/DELETE 等）仍按原阈值限流。
+		if c.Request.Method == http.MethodGet && (sessionHasUser(c) || strings.TrimSpace(c.GetHeader("Authorization")) != "") {
+			c.Next()
+			return
+		}
+		limiter(c)
+	}
 }
 
 func CriticalRateLimit() func(c *gin.Context) {
