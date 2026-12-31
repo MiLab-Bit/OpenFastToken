@@ -32,7 +32,9 @@ Failed to load module script: Expected a JavaScript module script but the server
 - `/assets/`、`/fonts/` 由 nginx 直接读磁盘托管（`^~` 前缀，禁用正则覆盖），`try_files $uri =404`：缺失就是真 404，不再吐 HTML。
 - 带 hash 的产物 `Cache-Control: immutable`，`max-age=31536000`；404 用 `no-store`（`map $status` 分状态设置，避免把 404 缓存一年）。
 - `gzip on` 且 `gzip_types` 补上 `text/javascript`；`gzip_vary on`。
-- `/` 改为 `try_files $uri /index.html`，index.html 走磁盘 + `no-store`，前端发版不再依赖 Go 重新 embed。
+- `location /` 改为 `try_files $uri @fasttoken_app`：磁盘上存在的静态文件直接给，其余全部回源后端。
+  这一步很关键——`/v1`、`/v1beta`、`/mj`、`/:mode/mj`、`/suno`、`/kling`、`/jimeng`、`/uploads` 都是 relay 接口，
+  如果把 `location /` 整段改成静态托管，这些接口会被 index.html 顶掉。
 - 根级图片（logo/banner）单独 7 天缓存；`charset utf-8`。
 
 ### 前端入口（`web/default/index.html`）
