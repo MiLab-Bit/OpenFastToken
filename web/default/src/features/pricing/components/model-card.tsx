@@ -33,7 +33,7 @@ import { isTokenBasedModel } from '../lib/model-helpers'
 import {
   formatPrice,
   formatRequestPrice,
-  formatVideoTieredPrice,
+  formatVideoTieredPriceParts,
   isVideoTieredModel,
 } from '../lib/price'
 import type { PricingModel, TokenUnit } from '../types'
@@ -207,32 +207,38 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
                   )}
                 </>
               ) : (
-                <span className='text-muted-foreground whitespace-nowrap'>
+                <>
                   {isVideoTieredModel(props.model) ? (
+                  <>
+                    {(formatVideoTieredPriceParts(props.model) || []).map(
+                      (part) => (
+                        <span
+                          key={part.label}
+                          className='text-muted-foreground whitespace-nowrap'
+                        >
+                          {part.label}{' '}
+                          <span className='text-foreground font-mono font-semibold'>
+                            {part.price}元
+                          </span>
+                          /秒
+                        </span>
+                      )
+                    )}
+                  </>
+                ) : (
+                  <span className='text-muted-foreground whitespace-nowrap'>
                     <span className='text-foreground font-mono font-semibold'>
-                      {formatVideoTieredPrice(
+                      {formatRequestPrice(
                         props.model,
                         showRechargePrice,
                         priceRate,
                         usdExchangeRate,
                         membershipDiscountRate
                       )}
-                    </span>
-                  ) : (
-                    <>
-                      <span className='text-foreground font-mono font-semibold'>
-                        {formatRequestPrice(
-                          props.model,
-                          showRechargePrice,
-                          priceRate,
-                          usdExchangeRate,
-                          membershipDiscountRate
-                        )}
-                      </span>{' '}
-                      / {t('request')}
-                    </>
+                    </span>{' /'} {t('request')}
+                  </span>
                   )}
-                </span>
+                </>
               )}
             </div>
           </div>

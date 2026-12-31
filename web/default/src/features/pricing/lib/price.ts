@@ -290,6 +290,26 @@ export function getVideoTierPrice(model: PricingModel): VideoTierPriceInfo | nul
   }
 }
 
+
+/**
+ * 视频分段定价的分段结构（供卡片按行渲染，避免把整串价格塞进一个等宽加粗文本）
+ */
+export interface VideoTierPricePart {
+  label: string
+  price: string
+}
+
+export function formatVideoTieredPriceParts(
+  model: PricingModel
+): VideoTierPricePart[] | null {
+  const info = getVideoTierPrice(model)
+  if (!info) return null
+  return [
+    { label: "720P", price: stripTrailingZeros(formatNumber(info.price720p, 2)) },
+    { label: "1080P", price: stripTrailingZeros(formatNumber(info.price1080p, 2)) },
+  ]
+}
+
 /**
  * 格式化视频分段计费价格显示
  * 返回格式: "1.2元/秒(720P) / 2.0元/秒(1080P)"
