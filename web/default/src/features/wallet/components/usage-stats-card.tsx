@@ -21,7 +21,7 @@ import { useTranslation } from 'react-i18next'
 import { BarChart3, Download, Gauge, Zap } from 'lucide-react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Button } from '@/components/ui/button'
-import { formatQuota } from '@/lib/format'
+import { formatQuota, formatNumber } from '@/lib/format'
 import { getLogsSelfStat, getUserLogs, type LogSelfStatData } from '../api'
 
 type Period = 'today' | 'week' | 'month'
@@ -176,7 +176,7 @@ export function UsageStatsCard({ className }: UsageStatsCardProps) {
 
   const stats = [
     {
-      label: t('Total Tokens'),
+      label: t('Used Quota'),
       value: formatQuota(stat?.quota ?? 0),
       icon: BarChart3,
     },
@@ -187,7 +187,7 @@ export function UsageStatsCard({ className }: UsageStatsCardProps) {
     },
     {
       label: t('TPM Peak'),
-      value: formatQuota(stat?.tpm ?? 0),
+      value: formatNumber(stat?.tpm ?? 0),
       icon: Zap,
     },
   ]
