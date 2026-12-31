@@ -150,7 +150,9 @@ function BillingBreakdown(props: {
   const rows: Array<{ label: string; value: string }> = []
   const priceOpts = { digitsLarge: 4, digitsSmall: 6, abbreviate: false }
   const fmtPrice = (usd: number) => formatBillingCurrencyFromUSD(usd, priceOpts)
-  const baseInputUSD = other.model_ratio != null ? other.model_ratio * 2.0 : 0
+  // model_ratio 语义为「元 / 1M tokens」，格式化入参是系统单位：×QuotaPerUnit（不再 ×2）
+  const baseInputUnits =
+    other.model_ratio != null ? other.model_ratio * QUOTA_PER_YUAN : 0
 
   if (isTieredExpr) {
     rows.push({
@@ -181,7 +183,7 @@ function BillingBreakdown(props: {
     if (other.model_price != null) {
       rows.push({
         label: t('Model Price'),
-        value: fmtPrice(other.model_price),
+        value: fmtPrice(other.model_price * QUOTA_PER_YUAN),
       })
     }
   } else {
@@ -189,13 +191,13 @@ function BillingBreakdown(props: {
     if (other.model_ratio != null) {
       rows.push({
         label: t('Input'),
-        value: `${fmtPrice(baseInputUSD)}/M`,
+        value: `${fmtPrice(baseInputUnits)}/M`,
       })
     }
     if (other.completion_ratio != null && other.model_ratio != null) {
       rows.push({
         label: t('Output'),
-        value: `${fmtPrice(baseInputUSD * other.completion_ratio)}/M`,
+        value: `${fmtPrice(baseInputUnits * other.completion_ratio)}/M`,
       })
     }
   }
@@ -214,7 +216,7 @@ function BillingBreakdown(props: {
     if (other.cache_ratio != null && other.cache_ratio !== 1) {
       rows.push({
         label: t('Cache Read'),
-        value: `${fmtPrice(baseInputUSD * other.cache_ratio)}/M`,
+        value: `${fmtPrice(baseInputUnits * other.cache_ratio)}/M`,
       })
     }
     if (
@@ -223,7 +225,7 @@ function BillingBreakdown(props: {
     ) {
       rows.push({
         label: t('Cache Creation'),
-        value: `${fmtPrice(baseInputUSD * other.cache_creation_ratio)}/M`,
+        value: `${fmtPrice(baseInputUnits * other.cache_creation_ratio)}/M`,
       })
     }
     if (
@@ -232,7 +234,7 @@ function BillingBreakdown(props: {
     ) {
       rows.push({
         label: t('Cache Creation (5m)'),
-        value: `${fmtPrice(baseInputUSD * other.cache_creation_ratio_5m)}/M`,
+        value: `${fmtPrice(baseInputUnits * other.cache_creation_ratio_5m)}/M`,
       })
     }
     if (
@@ -241,7 +243,7 @@ function BillingBreakdown(props: {
     ) {
       rows.push({
         label: t('Cache Creation (1h)'),
-        value: `${fmtPrice(baseInputUSD * other.cache_creation_ratio_1h)}/M`,
+        value: `${fmtPrice(baseInputUnits * other.cache_creation_ratio_1h)}/M`,
       })
     }
   }
@@ -250,7 +252,7 @@ function BillingBreakdown(props: {
     if (other.audio_ratio != null && other.audio_ratio !== 1) {
       rows.push({
         label: t('Audio input'),
-        value: `${fmtPrice(baseInputUSD * other.audio_ratio)}/M`,
+        value: `${fmtPrice(baseInputUnits * other.audio_ratio)}/M`,
       })
     }
 
@@ -260,14 +262,14 @@ function BillingBreakdown(props: {
     ) {
       rows.push({
         label: t('Audio output'),
-        value: `${fmtPrice(baseInputUSD * other.audio_completion_ratio)}/M`,
+        value: `${fmtPrice(baseInputUnits * other.audio_completion_ratio)}/M`,
       })
     }
 
     if (other.image_ratio != null && other.image_ratio !== 1) {
       rows.push({
         label: t('Image input'),
-        value: `${fmtPrice(baseInputUSD * other.image_ratio)}/M`,
+        value: `${fmtPrice(baseInputUnits * other.image_ratio)}/M`,
       })
     }
   }
@@ -397,6 +399,9 @@ interface DetailsDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
 }
+
+// 1 元 = 500000 系统单位（QuotaPerUnit）；价格展示走的格式化函数入参是系统单位
+const QUOTA_PER_YUAN = 500000
 
 export function DetailsDialog(props: DetailsDialogProps) {
   const { t } = useTranslation()

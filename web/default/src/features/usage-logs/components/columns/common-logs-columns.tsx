@@ -59,6 +59,9 @@ import { DetailsDialog } from '../dialogs/details-dialog'
 import { ModelBadge } from '../model-badge'
 import { useUsageLogsContext } from '../usage-logs-provider'
 
+// 1 元 = 500000 系统单位（QuotaPerUnit）；价格展示走的格式化函数入参是系统单位
+const QUOTA_PER_YUAN = 500000
+
 interface DetailSegment {
   text: string
   muted?: boolean
@@ -189,14 +192,16 @@ function buildDetailSegments(
     const isPerCall = isPerCallBilling(other.model_price)
     if (isPerCall) {
       segments.push({
-        text: `${t('Per-call')} · ${formatBillingCurrencyFromUSD(other.model_price!, priceOpts)}`,
+        text: `${t('Per-call')} · ${formatBillingCurrencyFromUSD(other.model_price! * QUOTA_PER_YUAN, priceOpts)}`,
       })
     } else if (other.model_ratio != null) {
-      const inputPriceUSD = other.model_ratio * 2.0
-      const baseEntries = [formatPriceCompact(inputPriceUSD)]
+      // model_ratio 语义为「元 / 1M tokens」，格式化入参是系统单位，故 ×QuotaPerUnit。
+      // 旧代码曾用 ×2 补偿后端按 2 倍计费的 bug，后端已于 2026-12-31 修复，不再放大。
+      const inputPriceUnits = other.model_ratio * QUOTA_PER_YUAN
+      const baseEntries = [formatPriceCompact(inputPriceUnits)]
       if (other.completion_ratio != null) {
         baseEntries.push(
-          formatPriceCompact(inputPriceUSD * other.completion_ratio)
+          formatPriceCompact(inputPriceUnits * other.completion_ratio)
         )
       }
       segments.push({
@@ -206,14 +211,14 @@ function buildDetailSegments(
       if (hasAnyCacheTokens(other)) {
         const cacheEntries = [
           other.cache_ratio != null && other.cache_ratio !== 1
-            ? formatPriceCompact(inputPriceUSD * other.cache_ratio)
+            ? formatPriceCompact(inputPriceUnits * other.cache_ratio)
             : null,
           other.cache_creation_ratio != null && other.cache_creation_ratio !== 1
-            ? formatPriceCompact(inputPriceUSD * other.cache_creation_ratio)
+            ? formatPriceCompact(inputPriceUnits * other.cache_creation_ratio)
             : null,
           other.cache_creation_ratio_1h != null &&
           other.cache_creation_ratio_1h !== 0
-            ? formatPriceCompact(inputPriceUSD * other.cache_creation_ratio_1h)
+            ? formatPriceCompact(inputPriceUnits * other.cache_creation_ratio_1h)
             : null,
         ].filter(Boolean) as string[]
 
