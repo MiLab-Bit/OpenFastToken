@@ -38,7 +38,44 @@
     <meta name="theme-color" content="#f4f2ed" />
     <!--umami-->
     <!--Google Analytics-->
-  </head>
+      <!-- 白屏兜底：换版部署后，缓存了旧 index.html 的浏览器会去请求已被删除的 hash 分块，
+         拿到 404/HTML 后脚本解析失败，#root 永远为空（纯白页）。
+         这里捕获一次资源/解析失败并强制刷新；仍失败则给出可见的重试入口，绝不留纯白页。 -->
+    <script>
+      (function () {
+        var KEY = 'ft-boot-retry';
+        function lastTry() { try { return Number(sessionStorage.getItem(KEY) || 0); } catch (e) { return 0; } }
+        function canRetry() { return Date.now() - lastTry() > 60000; }
+        function retry() {
+          if (!canRetry()) return;
+          try { sessionStorage.setItem(KEY, String(Date.now())); } catch (e) {}
+          location.reload();
+        }
+        window.addEventListener('error', function (e) {
+          var t = e && e.target;
+          if (t && (t.tagName === 'SCRIPT' || t.tagName === 'LINK')) { retry(); return; }
+          var msg = String((e && e.message) || '');
+          if (/Unexpected token|SyntaxError|Importing a module script failed|Loading chunk|dynamically imported module/i.test(msg)) retry();
+        }, true);
+        window.addEventListener('unhandledrejection', function (e) {
+          var msg = String((e && e.reason && (e.reason.message || e.reason)) || '');
+          if (/Loading chunk|dynamically imported module|Importing a module script failed|Failed to fetch/i.test(msg)) retry();
+        });
+        window.addEventListener('load', function () {
+          setTimeout(function () {
+            var r = document.getElementById('root');
+            if (r && r.children.length > 0) return;
+            if (canRetry()) { retry(); return; }
+            if (r) {
+              r.innerHTML = '<div style="font-family:system-ui,-apple-system,sans-serif;display:flex;min-height:60vh;align-items:center;justify-content:center;flex-direction:column;gap:14px;color:#444">'
+                + '<p style="font-size:15px;margin:0">页面资源加载失败，可能本地缓存了旧版本。</p>'
+                + '<button onclick="location.reload()" style="padding:8px 18px;border:1px solid #ccc;border-radius:8px;background:#fff;cursor:pointer;font-size:14px">重新加载</button></div>';
+            }
+          }, 15000);
+        });
+      })();
+    </script>
+</head>
 
   <body>
     <div id="root"></div>

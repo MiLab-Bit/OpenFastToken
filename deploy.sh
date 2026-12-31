@@ -115,7 +115,19 @@ fi
 if [ "$WITH_FRONTEND" = "1" ]; then
   echo "[deploy] building frontend (--with-frontend)"
   cd "$WEB"
+  # 保留上一版带 hash 的构建产物：换版后，缓存了旧 index.html 的浏览器仍能取到自己的 chunk。
+  # 否则缺失 chunk 直接 404 -> 脚本解析失败 -> #root 为空 -> 纯白页。
+  if [ -d "$WEB/dist/assets" ]; then
+    rm -rf "$WEB/.assets.keepprev"
+    cp -a "$WEB/dist/assets" "$WEB/.assets.keepprev"
+    echo "[deploy] kept previous assets -> $WEB/.assets.keepprev"
+  fi
   npm run build || { echo "FRONTEND_BUILD_FAIL"; exit 1; }
+  if [ -d "$WEB/.assets.keepprev" ]; then
+    cp -an "$WEB/.assets.keepprev/." "$WEB/dist/assets/" 2>/dev/null || true
+    rm -rf "$WEB/.assets.keepprev"
+    echo "[deploy] merged previous hashed assets into dist/assets"
+  fi
   cd /opt/fasttoken
   if ! grep -rq "$I18N_MARK" "$WEB/dist" 2>/dev/null; then
     echo "FRONTEND_BUILD_FAIL: 重建后 dist 仍缺 '$I18N_MARK'"
